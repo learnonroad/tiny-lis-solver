@@ -9,27 +9,24 @@ from bisect import bisect_left
 
 
 def solve(data):
-    # Every token is an integer: T, then per case N and N values.
-    numbers = list(map(int, data.split()))
-    if not numbers:
-        return ""
+    # Walk the integers once with an iterator: T, then per case
+    # N followed by its N values, no slicing or index bookkeeping.
+    numbers = iter(map(int, data.split()))
     answers = []
-    pos = 1
-    for _ in range(numbers[0]):
-        n = numbers[pos]
-        pos += 1
+    for _ in range(next(numbers, 0)):
         # tails[k] is the smallest possible last value of an
         # increasing subsequence of length k + 1 seen so far.
         # bisect_left keeps it strictly increasing: an equal value
-        # replaces its own slot instead of extending the length.
+        # replaces its own slot instead of extending the length,
+        # so 7 7 7 7 7 correctly gives 1, never 5.
         tails = []
-        for value in numbers[pos:pos + n]:
+        for _ in range(next(numbers)):
+            value = next(numbers)
             slot = bisect_left(tails, value)
             if slot == len(tails):
                 tails.append(value)
             else:
                 tails[slot] = value
-        pos += n
         answers.append(str(len(tails)))
     return "\n".join(answers)
 
